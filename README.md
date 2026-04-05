@@ -4,6 +4,9 @@ A browser-based mathematical graphing application built with **Flask + Jinja2 + 
 
 Monochrome aesthetic — clean, minimal, sharp.
 
+<img width="1333" height="933" alt="image" src="https://github.com/user-attachments/assets/b2a585fb-9595-4f7f-8c3e-8461bc19be2c" />
+
+
 ---
 
 ## Tech Stack
