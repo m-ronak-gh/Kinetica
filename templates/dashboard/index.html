@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">Welcome back, <span class="accent">{{ session.username }}</span></p>
+    </div>
+    <a href="{{ url_for('projects.new_project') }}" class="btn btn-primary">+ New Graph</a>
+</div>
+
+<div class="tab-bar">
+    <button class="tab active" data-tab="graphs">My Graphs <span class="count">{{ projects|length }}</span></button>
+    <button class="tab" data-tab="assignments">Assignments <span class="count">{{ assignments|length }}</span></button>
+</div>
+
+<div id="tab-graphs" class="tab-content active">
+    {% if projects %}
+    <div class="project-grid">
+        {% for p in projects %}
+        <div class="project-card">
+            <a href="{{ url_for('projects.edit_project', pid=p.id) }}" class="project-canvas-thumb">
+                <canvas class="thumb-canvas" data-exprs="{{ p.expressions }}" width="280" height="160"></canvas>
+            </a>
+            <div class="project-info">
+                <div class="project-title">{{ p.title }}</div>
+                <div class="project-meta">Updated {{ p.updated_at[:16] }}</div>
+            </div>
+            <div class="project-actions">
+                <a href="{{ url_for('projects.edit_project', pid=p.id) }}" class="btn btn-sm">Open</a>
+                <form method="POST" action="{{ url_for('projects.delete_project', pid=p.id) }}" style="display:inline" onsubmit="return confirm('Delete this graph?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">∿</div>
+        <p>No graphs yet. <a href="{{ url_for('projects.new_project') }}">Create your first one.</a></p>
+    </div>
+    {% endif %}
+</div>
+
+<div id="tab-assignments" class="tab-content">
+    {% if assignments %}
+    <div class="assignment-list">
+        {% for a in assignments %}
+        <div class="assignment-row">
+            <div class="assignment-info">
+                <div class="assignment-title">{{ a.title }}</div>
+                {% if a.description %}
+                <div class="assignment-desc">{{ a.description[:120] }}{% if a.description|length > 120 %}…{% endif %}</div>
+                {% endif %}
+                {% if a.due_date %}
+                <div class="assignment-due">Due: {{ a.due_date }}</div>
+                {% endif %}
+            </div>
+            <div class="assignment-meta">
+                {% if session.role == 'student' %}
+                    {% if a.sub_id %}
+                    <span class="status-pill status-submitted">✓ Submitted</span>
+                    {% else %}
+                    <span class="status-pill status-not-started">Not Started</span>
+                    {% endif %}
+                    <a href="{{ url_for('assignments.work_assignment', aid=a.id) }}" class="btn btn-sm">
+                        {% if a.sub_id %}Review{% else %}Start{% endif %}
+                    </a>
+                {% else %}
+                    <span class="muted">{{ a.sub_count or 0 }} submission(s)</span>
+                    <span class="status-pill {% if a.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if a.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                    <a href="{{ url_for('assignments.view_submissions', aid=a.id) }}" class="btn btn-sm">Submissions</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <p>{% if session.role == 'student' %}No active assignments.{% else %}<a href="{{ url_for('assignments.list_assignments') }}">Create an assignment.</a>{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/grapher.js') }}"></script>
+<script>
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+});
+
+// Thumbnail rendering
+document.querySelectorAll('.thumb-canvas').forEach(canvas => {
+    try {
+        const exprs = JSON.parse(canvas.dataset.exprs || '[]');
+        if (exprs.length > 0) {
+            const g = new Grapher(canvas, {xMin:-8,xMax:8,yMin:-5,yMax:5});
+            exprs.filter(e => e.visible !== false && e.expr).forEach((e, i) => {
+                g.addExpression({...e, color: CURVE_COLORS[i % CURVE_COLORS.length]});
+            });
+            g.render();
+        }
+    } catch(e) {}
+});
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Users — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="page-title">Users</h1></div>
+    <a href="{{ url_for('admin.index') }}" class="btn btn-sm">← Admin</a>
+</div>
+<table class="data-table">
+    <thead>
+        <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Created</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+        <td class="muted">{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td class="muted">{{ u.email }}</td>
+        <td><span class="role-badge role-{{ u.role }}">{{ u.role | upper }}</span></td>
+        <td class="muted">{{ u.created_at[:10] }}</td>
+        <td class="actions-cell">
+            <form method="POST" action="{{ url_for('admin.change_role', uid=u.id) }}" style="display:inline">
+                <select name="role" class="inline-select">
+                    <option value="student" {% if u.role=='student' %}selected{% endif %}>Student</option>
+                    <option value="teacher" {% if u.role=='teacher' %}selected{% endif %}>Teacher</option>
+                    <option value="admin" {% if u.role=='admin' %}selected{% endif %}>Admin</option>
+                </select>
+                <button type="submit" class="btn btn-sm">Set Role</button>
+            </form>
+            {% if u.id != session.user_id %}
+            <form method="POST" action="{{ url_for('admin.delete_user', uid=u.id) }}" style="display:inline" onsubmit="return confirm('Delete {{ u.username }}?')">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

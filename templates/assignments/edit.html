@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Edit Assignment{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="page-title">Edit Assignment</h1></div>
+    <a href="{{ url_for('assignments.list_assignments') }}" class="btn btn-sm">← Back</a>
+</div>
+<div class="form-card">
+    <form method="POST" class="assignment-form">
+        <div class="form-group">
+            <label class="form-label">Title *</label>
+            <input type="text" name="title" class="form-input" value="{{ assignment.title }}" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-input form-textarea" rows="3">{{ assignment.description or '' }}</textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Starter Expressions</label>
+            <textarea name="starter_expr" class="form-input form-textarea mono" rows="4">{{ assignment.starter_expr }}</textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Due Date</label>
+            <input type="date" name="due_date" class="form-input" value="{{ assignment.due_date or '' }}">
+        </div>
+        <div class="form-group form-check">
+            <label class="check-label">
+                <input type="checkbox" name="is_active" {% if assignment.is_active %}checked{% endif %}> Active
+            </label>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{{ url_for('assignments.list_assignments') }}" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

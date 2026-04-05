@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title if project else assignment.title }}{% endblock %}
+{% block body_class %}ide-page{% endblock %}
+{% block main_class %}ide-content{% endblock %}
+{% block content %}
+<div class="ide-layout">
+    <aside class="ide-sidebar" id="ide-sidebar">
+        <div class="sidebar-header">
+            <input type="text" id="project-title" class="project-title-input"
+                value="{{ project.title if project else (assignment.title if assignment else 'Graph') }}"
+                {% if mode == 'assignment' %}readonly{% endif %}>
+            <div class="sidebar-actions">
+                {% if mode == 'project' %}
+                <button id="btn-save" class="btn btn-sm btn-primary" title="Ctrl+S">Save</button>
+                {% endif %}
+                {% if mode == 'assignment' %}
+                <button id="btn-submit" class="btn btn-sm btn-primary">Submit</button>
+                <button id="btn-hint" class="btn btn-sm" title="Get AI hint (3 max)">Hint</button>
+                {% endif %}
+                <button id="btn-export" class="btn btn-sm" title="Export PNG">PNG</button>
+            </div>
+        </div>
+        {% if mode == 'assignment' and assignment.description %}
+        <div class="assignment-brief">{{ assignment.description }}</div>
+        {% endif %}
+        <div id="expr-list" class="expr-list"></div>
+        <button id="btn-add-expr" class="btn-add-expr">+ Add Expression</button>
+
+        <div id="hint-panel" class="hint-panel" style="display:none">
+            <div class="hint-label">💡 AI Hint</div>
+            <div id="hint-text" class="hint-text"></div>
+            <div id="hint-remaining" class="hint-remaining"></div>
+        </div>
+    </aside>
+
+    <div class="ide-canvas-wrap" id="ide-canvas-wrap">
+        <canvas id="main-canvas"></canvas>
+        <div class="canvas-controls">
+            <button id="btn-fit" class="canvas-btn" title="Fit view">⊡</button>
+            <button id="btn-zoom-in" class="canvas-btn" title="Zoom in">+</button>
+            <button id="btn-zoom-out" class="canvas-btn" title="Zoom out">−</button>
+            <button id="btn-reset-view" class="canvas-btn" title="Reset view">⌂</button>
+        </div>
+        <div id="coords-display" class="coords-display"></div>
+        <div id="save-status" class="save-status"></div>
+    </div>
+</div>
+
+<template id="explain-panel-tpl">
+    <div class="explain-panel">
+        <div class="explain-label">✦ AI Explanation</div>
+        <div class="explain-text loading">Thinking…</div>
+    </div>
+</template>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/grapher.js') }}"></script>
+<script src="{{ url_for('static', filename='js/latex.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sliders.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script>
+const PROJECT_DATA = {
+    id: {{ project.id if project else 'null' }},
+    assignmentId: {{ assignment.id if assignment else 'null' }},
+    mode: '{{ mode }}',
+    expressions: {{ (project.expressions if project else (submission.expressions if submission else assignment.starter_expr)) | safe }},
+    sliders: {{ (project.sliders if project else '{}') | safe }},
+    viewport: {{ (project.viewport if project else (submission.viewport if submission else '{"xMin":-10,"xMax":10,"yMin":-10,"yMax":10}')) | safe }},
+    title: {{ (project.title if project else assignment.title) | tojson }},
+};
+window.addEventListener('DOMContentLoaded', () => initIDE(PROJECT_DATA));
+</script>
+{% endblock %}

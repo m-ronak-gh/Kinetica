@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Assignments</h1>
+        <p class="page-sub">Manage your assignments</p>
+    </div>
+    <a href="{{ url_for('assignments.new_assignment') }}" class="btn btn-primary">+ New Assignment</a>
+</div>
+
+{% if presets %}
+<div class="presets-bar">
+    <span class="presets-label">Quick add:</span>
+    {% for i, p in presets | enumerate %}
+    <a href="{{ url_for('assignments.new_assignment', preset=i) }}" class="preset-chip">{{ p.title }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if assignments %}
+<div class="assignment-list">
+    {% for a in assignments %}
+    <div class="assignment-row">
+        <div class="assignment-info">
+            <div class="assignment-title">{{ a.title }}</div>
+            {% if a.description %}<div class="assignment-desc">{{ a.description[:100] }}{% if a.description|length > 100 %}…{% endif %}</div>{% endif %}
+            <div class="assignment-meta-row">
+                {% if a.due_date %}<span class="assignment-due">Due: {{ a.due_date }}</span>{% endif %}
+                <span class="muted">{{ a.sub_count }} submissions</span>
+            </div>
+        </div>
+        <div class="assignment-actions">
+            <span class="status-pill {% if a.is_active %}status-active{% else %}status-inactive{% endif %}">
+                {% if a.is_active %}Active{% else %}Inactive{% endif %}
+            </span>
+            <a href="{{ url_for('assignments.view_submissions', aid=a.id) }}" class="btn btn-sm">Submissions</a>
+            <a href="{{ url_for('assignments.edit_assignment', aid=a.id) }}" class="btn btn-sm">Edit</a>
+            <form method="POST" action="{{ url_for('assignments.toggle_assignment', aid=a.id) }}" style="display:inline">
+                <button type="submit" class="btn btn-sm">{% if a.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+            </form>
+            <form method="POST" action="{{ url_for('assignments.delete_assignment', aid=a.id) }}" style="display:inline" onsubmit="return confirm('Delete this assignment?')">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <p>No assignments yet. <a href="{{ url_for('assignments.new_assignment') }}">Create one.</a></p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}All Projects — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="page-title">All Projects</h1></div>
+    <a href="{{ url_for('admin.index') }}" class="btn btn-sm">← Admin</a>
+</div>
+<table class="data-table">
+    <thead><tr><th>ID</th><th>Title</th><th>Owner</th><th>Updated</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for p in projects %}
+    <tr>
+        <td class="muted">{{ p.id }}</td>
+        <td><a href="{{ url_for('projects.edit_project', pid=p.id) }}" class="table-link">{{ p.title }}</a></td>
+        <td>{{ p.username }}</td>
+        <td class="muted">{{ p.updated_at[:16] }}</td>
+        <td>
+            <form method="POST" action="{{ url_for('projects.delete_project', pid=p.id) }}" style="display:inline" onsubmit="return confirm('Delete?')">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

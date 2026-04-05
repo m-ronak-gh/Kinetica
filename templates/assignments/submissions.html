@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Submissions — {{ assignment.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ assignment.title }}</h1>
+        <p class="page-sub">{{ submissions|length }} submission(s)</p>
+    </div>
+    <a href="{{ url_for('assignments.list_assignments') }}" class="btn btn-sm">← Back</a>
+</div>
+
+{% if submissions %}
+<div class="submissions-list">
+    {% for sub in submissions %}
+    <div class="submission-card">
+        <div class="sub-header">
+            <div class="sub-student">{{ sub.username }}</div>
+            <div class="sub-time">{{ sub.submitted_at[:16] }}</div>
+        </div>
+        <div class="sub-exprs">
+            <span class="muted">Expressions:</span>
+            {% set exprs = sub.expressions | from_json %}
+            {% for e in exprs %}
+            <code class="expr-chip">{{ e.expr }}</code>
+            {% endfor %}
+        </div>
+        <form method="POST" action="{{ url_for('assignments.add_feedback', aid=assignment.id, sid=sub.id) }}" class="feedback-form">
+            <textarea name="feedback" class="form-input form-textarea mono" rows="2" placeholder="Add feedback…">{{ sub.feedback or '' }}</textarea>
+            <button type="submit" class="btn btn-sm btn-primary">Save Feedback</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📬</div>
+    <p>No submissions yet.</p>
+</div>
+{% endif %}
+{% endblock %}

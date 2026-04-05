@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }}{% endblock %}
+{% block body_class %}ide-page{% endblock %}
+{% block main_class %}ide-content{% endblock %}
+{% block content %}
+<div class="ide-layout">
+    <aside class="ide-sidebar" id="ide-sidebar">
+        <div class="sidebar-header">
+            <div class="project-title-static">{{ assignment.title }}</div>
+            <div class="sidebar-actions">
+                <button id="btn-submit" class="btn btn-sm btn-primary">Submit</button>
+                <button id="btn-hint" class="btn btn-sm" id="btn-hint">Hint</button>
+                <button id="btn-export" class="btn btn-sm" title="Export PNG">PNG</button>
+            </div>
+        </div>
+        {% if assignment.description %}
+        <div class="assignment-brief">{{ assignment.description }}</div>
+        {% endif %}
+        {% if submission and submission.feedback %}
+        <div class="feedback-panel">
+            <div class="feedback-label">📝 Teacher Feedback</div>
+            <div class="feedback-text">{{ submission.feedback }}</div>
+        </div>
+        {% endif %}
+        <div id="expr-list" class="expr-list"></div>
+        <button id="btn-add-expr" class="btn-add-expr">+ Add Expression</button>
+        <div id="hint-panel" class="hint-panel" style="display:none">
+            <div class="hint-label">💡 AI Hint</div>
+            <div id="hint-text" class="hint-text"></div>
+            <div id="hint-remaining" class="hint-remaining"></div>
+        </div>
+    </aside>
+    <div class="ide-canvas-wrap" id="ide-canvas-wrap">
+        <canvas id="main-canvas"></canvas>
+        <div class="canvas-controls">
+            <button id="btn-fit" class="canvas-btn" title="Fit view">⊡</button>
+            <button id="btn-zoom-in" class="canvas-btn">+</button>
+            <button id="btn-zoom-out" class="canvas-btn">−</button>
+            <button id="btn-reset-view" class="canvas-btn">⌂</button>
+        </div>
+        <div id="coords-display" class="coords-display"></div>
+        <div id="save-status" class="save-status"></div>
+    </div>
+</div>
+<template id="explain-panel-tpl">
+    <div class="explain-panel">
+        <div class="explain-label">✦ AI Explanation</div>
+        <div class="explain-text loading">Thinking…</div>
+    </div>
+</template>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/grapher.js') }}"></script>
+<script src="{{ url_for('static', filename='js/latex.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sliders.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script>
+const PROJECT_DATA = {
+    id: null,
+    assignmentId: {{ assignment.id }},
+    mode: 'assignment',
+    expressions: (function(){try{
+        return {{ (submission.expressions if submission else assignment.starter_expr) | safe }};
+    }catch(e){return [];}}()), 
+    sliders: {},
+    viewport: (function(){try{
+        return {{ (submission.viewport if submission else '{"xMin":-10,"xMax":10,"yMin":-10,"yMax":10}') | safe }};
+    }catch(e){return {xMin:-10,xMax:10,yMin:-10,yMax:10};}}()),
+    title: {{ assignment.title | tojson }},
+};
+window.addEventListener('DOMContentLoaded', () => initIDE(PROJECT_DATA));
+</script>
+{% endblock %}

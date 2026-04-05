@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="page-title">Admin Panel</h1></div>
+</div>
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.users }}</div>
+        <div class="stat-label">Total Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.students }}</div>
+        <div class="stat-label">Students</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.teachers }}</div>
+        <div class="stat-label">Teachers</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.logs }}</div>
+        <div class="stat-label">Log Entries</div>
+    </div>
+</div>
+
+<div class="admin-nav-grid">
+    <a href="{{ url_for('admin.users') }}" class="admin-nav-card">
+        <div class="admin-nav-icon">👥</div>
+        <div class="admin-nav-label">Manage Users</div>
+    </a>
+    <a href="{{ url_for('admin.manage_invite') }}" class="admin-nav-card">
+        <div class="admin-nav-icon">🔑</div>
+        <div class="admin-nav-label">Invite Codes</div>
+    </a>
+
+    <a href="{{ url_for('admin.activity_log') }}" class="admin-nav-card">
+        <div class="admin-nav-icon">📜</div>
+        <div class="admin-nav-label">Activity Log</div>
+    </a>
+</div>
+
+<div class="section-header">Recent Activity</div>
+<div class="log-list">
+    {% for entry in recent_log %}
+    <div class="log-row">
+        <span class="log-user">{{ entry.username or '(deleted)' }}</span>
+        <span class="log-action">{{ entry.action }}</span>
+        <span class="log-detail muted">{{ entry.detail or '' }}</span>
+        <span class="log-time muted">{{ entry.created_at[:16] }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

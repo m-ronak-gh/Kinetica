@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Invite Codes — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Teacher Invite Codes</h1>
+    </div>
+    <a href="{{ url_for('admin.index') }}" class="btn btn-sm">← Admin</a>
+</div>
+<div class="form-card" style="max-width:480px">
+    <form method="POST">
+        <div class="form-group" style="display:flex;gap:8px">
+            <input type="text" name="code" class="form-input mono" placeholder="NEWCODE2025" style="flex:1">
+            <button type="submit" class="btn btn-primary">Add Code</button>
+        </div>
+    </form>
+</div>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Used By</th>
+            <th>Created</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in codes %}
+        <tr>
+            <td class="mono">{{ c.code }}</td>
+            <td>{% if c.used_by_name %}<span class="muted">{{ c.used_by_name }}</span>{% else %}<span
+                    class="status-pill status-active">Available</span>{% endif %}</td>
+            <td class="muted">{{ c.created_at[:10] }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('admin.delete_invite', cid=c.id) }}" style="display:inline"
+                    onsubmit="return confirm('Delete invite code {{ c.code }}?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

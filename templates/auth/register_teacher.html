@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Teacher Registration{% endblock %}
+{% block content %}
+<div class="auth-card">
+    <div class="auth-header">
+        <div class="auth-logo">⬡</div>
+        <h1 class="auth-title">TEACHER REGISTRATION</h1>
+        <p class="auth-subtitle">Invite code required</p>
+    </div>
+    <form method="POST" class="auth-form">
+        <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-input" autofocus required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-input" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-input" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Teacher Invite Code</label>
+            <input type="text" name="invite_code" class="form-input mono" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Register as Teacher</button>
+    </form>
+    <div class="auth-links">
+        <a href="{{ url_for('auth.login') }}" class="auth-link">Back to login</a>
+    </div>
+</div>
+{% endblock %}
